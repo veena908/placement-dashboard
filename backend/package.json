@@ -1,0 +1,21 @@
+{
+  "name": "placement-dashboard-phase2",
+  "version": "1.0.0",
+  "description": "Campus Placement Shortlisting",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed.js",
+    "explain": "node scripts/explain.js",
+    "test": "node scripts/test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  }
+}

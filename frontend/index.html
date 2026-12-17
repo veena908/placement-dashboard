@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Placement Shortlisting</title>
+<link rel="icon" href="data:,">
+<link href="assets/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+<header class="app-head py-3 mb-0">
+  <div class="container">
+    <h1 class="h4 mb-0">Placement Analytics Dashboard</h1>
+    <small>Eligibility checks, ranking and seat allocation for campus drives</small>
+  </div>
+</header>
+
+<nav class="app-nav">
+  <div class="container">
+    <a href="#overview">Overview</a><a href="#selection">Selection results</a><a href="#reports">Department report</a><a href="#students">Students</a><a href="#companies">Companies</a>
+  </div>
+</nav>
+
+<main class="container pb-5">
+  <div id="msg" aria-live="polite"></div>
+
+  <section id="overview" class="block">
+    <h2 class="section-title">Overview</h2>
+    <div class="row g-3">
+    <div class="col-4"><div class="stat"><span id="sTotal">0</span><small>Total students</small></div></div>
+    <div class="col-4"><div class="stat ok"><span id="sPlaced">0</span><small>Placed</small></div></div>
+    <div class="col-4"><div class="stat bad"><span id="sNot">0</span><small>Not placed</small></div></div>
+  </div>
+  </section>
+
+  <section id="selection" class="block">
+    <h2 class="section-title">Selection results</h2>
+    <div class="toolbar">
+      <button id="btnAllocate" class="btn btn-success">Run allocation</button>
+      <button id="btnMigrate" class="btn btn-outline-secondary">Migrate Phase 1 data</button>
+    </div>
+    <div id="companyTables"></div>
+    <div class="panel mb-4">
+        <h2 class="h6">Not eligible</h2>
+        <div class="scroll"><table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Name</th><th>Reason</th></tr></thead>
+          <tbody id="notBody"></tbody>
+        </table></div>
+      </div>
+    <div class="panel mb-4" id="waitPanel" hidden>
+        <h2 class="h6">Eligible but not selected</h2>
+        <div class="scroll"><table class="table table-sm mb-0">
+          <thead><tr><th>ID</th><th>Name</th><th>Dept</th></tr></thead>
+          <tbody id="waitBody"></tbody>
+        </table></div>
+      </div>
+  </section>
+
+  <section id="reports" class="block">
+    <h2 class="section-title">Department report</h2>
+    <div class="panel mb-4">
+        <h2 class="h6">Department report (Company A criteria)</h2>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Department</th><th>Eligible</th><th>Not eligible</th><th>Average score</th></tr></thead>
+          <tbody id="deptBody"></tbody>
+        </table>
+      </div>
+  </section>
+
+  <section id="students" class="block">
+    <h2 class="section-title">Students</h2>
+    <div class="panel mb-4">
+        <h2 class="h6">Bulk import</h2>
+        <label class="form-label" for="bulkText">One per line: ID, Name, Dept, CGPA, Aptitude, Coding, Comm</label>
+        <textarea id="bulkText" class="form-control mb-2" rows="3" placeholder="107, Vikram, CSE, 11, 70, 70, 70"></textarea>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="btnBulk" type="button" class="btn btn-primary btn-sm">Import rows</button>
+          <button id="btnImport" type="button" class="btn btn-outline-primary btn-sm">Import Excel</button>
+          <button id="btnExport" type="button" class="btn btn-outline-success btn-sm">Export Excel</button>
+          <button id="btnTemplate" type="button" class="btn btn-link btn-sm">Excel template</button>
+        </div>
+        <input type="file" id="fileImport" accept=".xlsx,.xls,.csv" hidden>
+      </div>
+    <div class="panel mb-4" id="importPanel" hidden>
+        <h2 class="h6" id="importTitle"></h2>
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Row</th><th>Reason</th></tr></thead>
+          <tbody id="importBody"></tbody>
+        </table>
+      </div>
+    <div class="panel mb-4">
+    <h2 class="h6">Students</h2>
+    <form id="studentForm" class="row g-2 mb-3" novalidate>
+      <div class="col-4 col-md-1"><label class="form-label" for="fId">ID</label><input id="fId" class="form-control" required></div>
+      <div class="col-8 col-md-2"><label class="form-label" for="fName">Name</label><input id="fName" class="form-control" required></div>
+      <div class="col-6 col-md-2"><label class="form-label" for="fDept">Department</label>
+        <select id="fDept" class="form-select" required><option value="">Select</option><option>CSE</option><option>ECE</option><option>CSM</option><option>IT</option><option>EEE</option><option>MECH</option></select></div>
+      <div class="col-6 col-md-1"><label class="form-label" for="fCgpa">CGPA</label><input id="fCgpa" type="number" step="0.01" min="0" max="10" class="form-control" required></div>
+      <div class="col-4 col-md-1"><label class="form-label" for="fApt">Apt.</label><input id="fApt" type="number" min="0" max="100" class="form-control" required></div>
+      <div class="col-4 col-md-1"><label class="form-label" for="fCod">Coding</label><input id="fCod" type="number" min="0" max="100" class="form-control" required></div>
+      <div class="col-4 col-md-1"><label class="form-label" for="fCom">Comm.</label><input id="fCom" type="number" min="0" max="100" class="form-control" required></div>
+      <div class="col-md-3 d-flex align-items-end gap-2">
+        <button id="studentSubmit" class="btn btn-primary" type="submit">Add student</button>
+        <button id="studentCancel" class="btn btn-outline-secondary" type="button" hidden>Cancel</button>
+        <button id="btnClear" class="btn btn-outline-danger" type="button">Clear all</button>
+      </div>
+    </form>
+    <div class="row g-2 mb-2">
+      <div class="col-md-8"><input id="search" class="form-control" placeholder="Search by student ID or name"></div>
+      <div class="col-md-4"><select id="deptFilter" class="form-select"></select></div>
+    </div>
+    <div class="table-responsive scroll">
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Apt.</th><th>Coding</th><th>Comm.</th><th></th></tr></thead>
+        <tbody id="studentBody"></tbody>
+      </table>
+    </div>
+  </div>
+  </section>
+
+  <section id="companies" class="block">
+    <h2 class="section-title">Companies</h2>
+    <div class="row g-4">
+      <div class="col-lg-5"><div class="panel">
+        <h2 class="h6" id="companyFormTitle">Add company</h2>
+        <form id="companyForm" class="row g-2" novalidate>
+          <div class="col-8"><label class="form-label" for="cName">Name</label><input id="cName" class="form-control" required></div>
+          <div class="col-4"><label class="form-label" for="cSeats">Seats</label><input id="cSeats" type="number" min="1" step="1" class="form-control" required></div>
+          <div class="col-3"><label class="form-label" for="cCgpa">Min CGPA</label><input id="cCgpa" type="number" step="0.1" min="0" max="10" class="form-control" required></div>
+          <div class="col-3"><label class="form-label" for="cApt">Min apt.</label><input id="cApt" type="number" min="0" max="100" class="form-control" required></div>
+          <div class="col-3"><label class="form-label" for="cCod">Min code</label><input id="cCod" type="number" min="0" max="100" class="form-control" required></div>
+          <div class="col-3"><label class="form-label" for="cCom">Min comm.</label><input id="cCom" type="number" min="0" max="100" class="form-control" required></div>
+          <div class="col-4"><label class="form-label" for="wApt">Apt. weight %</label><input id="wApt" type="number" min="0" max="100" class="form-control" value="30" required></div>
+          <div class="col-4"><label class="form-label" for="wCod">Code weight %</label><input id="wCod" type="number" min="0" max="100" class="form-control" value="40" required></div>
+          <div class="col-4"><label class="form-label" for="wCom">Comm. weight %</label><input id="wCom" type="number" min="0" max="100" class="form-control" value="30" required></div>
+          <div class="col-12 d-flex gap-2">
+            <button id="companySubmit" class="btn btn-dark" type="submit">Add company</button>
+            <button id="companyCancel" class="btn btn-outline-secondary" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+      </div></div>
+      <div class="col-lg-7"><div class="panel">
+        <h2 class="h6">Companies (in selection order)</h2>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead><tr><th>Company</th><th>Criteria</th><th>Eligible</th><th>Selected</th><th></th></tr></thead>
+            <tbody id="coBody"></tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+</main>
+
+<script src="assets/bootstrap.bundle.min.js"></script>
+<script src="assets/xlsx.full.min.js"></script>
+<script src="api.js?v=5"></script>
+<script src="script.js?v=5"></script>
+</body>
+</html>

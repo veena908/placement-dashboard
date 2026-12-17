@@ -1,0 +1,613 @@
+{
+  "info": {
+    "name": "Campus Placement Shortlisting",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "studentId",
+      "value": "101"
+    },
+    {
+      "key": "companyId",
+      "value": "companyA"
+    }
+  ],
+  "item": [
+    {
+      "name": "Expected steps",
+      "item": [
+        {
+          "name": "1. Allocate",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/shortlists/allocate",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "shortlists",
+                "allocate"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "2. Bulk import",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/students/import",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students",
+                "import"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"students\": [\n    {\n      \"studentId\": \"107\",\n      \"name\": \"Vikram\",\n      \"department\": \"CSE\",\n      \"cgpa\": 11,\n      \"aptitude\": 70,\n      \"coding\": 70,\n      \"communication\": 70\n    },\n    {\n      \"studentId\": \"101\",\n      \"name\": \"Anil\",\n      \"department\": \"ECE\",\n      \"cgpa\": 8,\n      \"aptitude\": 70,\n      \"coding\": 70,\n      \"communication\": 70\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Current selections",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/shortlists",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "shortlists"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Department report",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/reports/departments",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "reports",
+                "departments"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/reports/summary",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "reports",
+                "summary"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Students",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/students",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get one",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/students/{{studentId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students",
+                "{{studentId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create (safe retry)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/students",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "demo-key-1"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"201\",\n  \"name\": \"Test\",\n  \"department\": \"IT\",\n  \"cgpa\": 8,\n  \"aptitude\": 70,\n  \"coding\": 70,\n  \"communication\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base}}/students/201",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students",
+                "201"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cgpa\": 9\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Soft delete",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base}}/students/201",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students",
+                "201"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Companies",
+      "item": [
+        {
+          "name": "List",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/companies",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get one",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/companies/{{companyId}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyId}}"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Eligible",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/companies/{{companyId}}/eligible",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies",
+                "{{companyId}}",
+                "eligible"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/companies",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Company C\",\n  \"seats\": 1,\n  \"cgpa\": 6,\n  \"aptitude\": 50,\n  \"coding\": 50,\n  \"communication\": 50,\n  \"weights\": {\n    \"aptitude\": 30,\n    \"coding\": 40,\n    \"communication\": 30\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{base}}/companies/companyC",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies",
+                "companyC"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seats\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Soft delete",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base}}/companies/companyC",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "companies",
+                "companyC"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit and migration",
+      "item": [
+        {
+          "name": "Audit logs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/auditlogs?recordId=201",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "auditlogs"
+              ],
+              "query": [
+                {
+                  "key": "recordId",
+                  "value": "201"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Migrate Phase 1 data",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/import",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "import"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"students\": [\n    {\n      \"id\": \"S101\",\n      \"name\": \"Aarav\",\n      \"dept\": \"CSE\",\n      \"cgpa\": 5.5,\n      \"apt\": 40,\n      \"cod\": 35,\n      \"com\": 45\n    }\n  ],\n  \"companies\": [\n    {\n      \"name\": \"TCS\",\n      \"cgpa\": 6,\n      \"apt\": 50,\n      \"cod\": 40,\n      \"com\": 50,\n      \"limit\": 0\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Errors",
+      "item": [
+        {
+          "name": "400 bad CGPA",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/students",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"300\",\n  \"name\": \"Test\",\n  \"department\": \"IT\",\n  \"cgpa\": \"abc\",\n  \"aptitude\": 70,\n  \"coding\": 70,\n  \"communication\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 broken JSON",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/students",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{broken",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "404 wrong ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base}}/students/999",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students",
+                "999"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "409 duplicate",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base}}/students",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "students"
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"101\",\n  \"name\": \"Test\",\n  \"department\": \"IT\",\n  \"cgpa\": 8,\n  \"aptitude\": 70,\n  \"coding\": 70,\n  \"communication\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
