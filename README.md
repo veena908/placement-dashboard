@@ -74,6 +74,10 @@ frontend/            HTML, CSS, JavaScript and Bootstrap files
 
 **Allocation:** inside one transaction, each company in `order` ranks its eligible students (score, then CGPA, then lower ID), skips students already taken and fills its seats. Only the difference from the saved shortlist is written, so a second run changes nothing.
 
+**Gender:** a company can shortlist `Any` (default), `Female`, `Male` or `Other` students. A student's gender is optional, and a student without one is eligible only for `Any` companies.
+
+**Student details:** parent or guardian name and occupation, yearly family income and disability are optional. A company can set a maximum family income (students without an income are then not eligible) and can shortlist only students with a disability.
+
 **Same-time requests:** the transaction first updates the company documents. Two allocations therefore conflict, and MongoDB retries one after the other. A unique index on `shortlists.studentId` is the second guard.
 
 **Safe retries:** the `Idempotency-Key` is inserted into a collection with a unique index. A repeat gets the saved first response.

@@ -64,6 +64,17 @@ function renderResults() {
     .map((s) => `<tr><td>${esc(s.studentId)}</td><td>${esc(s.name)}</td><td>${esc(s.department)}</td></tr>`).join('');
 }
 
+// Second line under the name, only for the details that were filled in
+function details(s) {
+  const parts = [
+    s.guardianName && `Guardian: ${s.guardianName}`,
+    s.guardianOccupation && `Occupation: ${s.guardianOccupation}`,
+    s.familyIncome != null && `Family income: ${s.familyIncome.toLocaleString('en-IN')}`,
+    s.disability && `Disability: ${s.disability}`,
+  ].filter(Boolean);
+  return parts.length ? `<div class="small text-muted">${esc(parts.join(' · '))}</div>` : '';
+}
+
 function renderStudents() {
   const current = $('deptFilter').value;
   const depts = [...new Set(students.map((s) => s.department))].sort();
@@ -73,12 +84,12 @@ function renderStudents() {
   const dept = $('deptFilter').value;
   $('studentBody').innerHTML = students
     .filter((s) => (!dept || s.department === dept) && (s.studentId.toLowerCase().includes(q) || s.name.toLowerCase().includes(q)))
-    .map((s) => `<tr><td>${esc(s.studentId)}</td><td>${esc(s.name)}</td><td>${esc(s.department)}</td>
+    .map((s) => `<tr><td>${esc(s.studentId)}</td><td>${esc(s.name)}${details(s)}</td><td>${esc(s.department)}</td><td>${esc(s.gender || '–')}</td>
       <td>${s.cgpa}</td><td>${s.aptitude}</td><td>${s.coding}</td><td>${s.communication}</td>
       <td class="text-end text-nowrap">
         <button class="btn btn-sm btn-outline-dark" data-act="editStudent" data-id="${s._id}">Edit</button>
         <button class="btn btn-sm btn-outline-danger" data-act="delStudent" data-id="${s._id}">Delete</button></td></tr>`).join('')
-    || emptyRow(8, 'No students');
+    || emptyRow(9, 'No students');
 }
 
 async function renderCompanies() {
@@ -87,7 +98,7 @@ async function renderCompanies() {
     const selected = results.companies.find((r) => r._id === c._id)?.selected.length || 0;
     const w = c.weights;
     return `<tr><td>${esc(c.name)}</td>
-      <td class="small">CGPA ≥${c.cgpa}, Apt ≥${c.aptitude}, Code ≥${c.coding}, Comm ≥${c.communication}<br>
+      <td class="small">CGPA ≥${c.cgpa}, Apt ≥${c.aptitude}, Code ≥${c.coding}, Comm ≥${c.communication}, Gender: ${esc(c.gender || 'Any')}${c.maxFamilyIncome != null ? `, Family income ≤${c.maxFamilyIncome.toLocaleString('en-IN')}` : ''}${c.disability === 'Required' ? ', Only with disability' : ''}<br>
         Score: ${w.aptitude}% apt, ${w.coding}% code, ${w.communication}% comm. Seats: ${c.seats}</td>
       <td>${eligible[i].eligible.length}</td><td>${selected}</td>
       <td class="text-end text-nowrap">
@@ -117,11 +128,12 @@ $('btnAllocate').onclick = () => run(async () => {
 
 // ----- students -----
 const STUDENT_INPUTS = {
-  studentId: 'fId', name: 'fName', department: 'fDept', cgpa: 'fCgpa',
+  studentId: 'fId', name: 'fName', department: 'fDept', gender: 'fGender', cgpa: 'fCgpa',
   aptitude: 'fApt', coding: 'fCod', communication: 'fCom',
+  guardianName: 'fGuardian', guardianOccupation: 'fOccupation', familyIncome: 'fIncome', disability: 'fDisability',
 };
 const COMPANY_INPUTS = {
-  name: 'cName', seats: 'cSeats', cgpa: 'cCgpa', aptitude: 'cApt', coding: 'cCod', communication: 'cCom',
+  name: 'cName', seats: 'cSeats', gender: 'cGender', maxFamilyIncome: 'cMaxIncome', disability: 'cDisability', cgpa: 'cCgpa', aptitude: 'cApt', coding: 'cCod', communication: 'cCom',
 };
 
 function formValid(form) {
@@ -193,14 +205,14 @@ document.body.addEventListener('click', (e) => {
 
   if (act === 'editStudent') {
     const s = students.find((x) => x._id === id);
-    Object.entries(STUDENT_INPUTS).forEach(([field, input]) => { $(input).value = s[field]; });
+    Object.entries(STUDENT_INPUTS).forEach(([field, input]) => { $(input).value = s[field] ?? ''; });
     editStudent = id;
     $('studentSubmit').textContent = 'Save student';
     $('studentCancel').hidden = false;
     $('studentForm').scrollIntoView({ behavior: 'smooth' });
   } else if (act === 'editCompany') {
     const c = companies.find((x) => x._id === id);
-    Object.entries(COMPANY_INPUTS).forEach(([field, input]) => { $(input).value = c[field]; });
+    Object.entries(COMPANY_INPUTS).forEach(([field, input]) => { $(input).value = c[field] ?? (field === 'maxFamilyIncome' ? '' : 'Any'); });
     $('wApt').value = c.weights.aptitude;
     $('wCod').value = c.weights.coding;
     $('wCom').value = c.weights.communication;
@@ -231,8 +243,10 @@ async function bulkImport(rows) {
 
 $('btnBulk').onclick = () => {
   const rows = $('bulkText').value.split('\n').filter((line) => line.trim()).map((line) => {
-    const [studentId, name, department, cgpa, aptitude, coding, communication] = line.split(',').map((v) => v.trim());
-    return { studentId, name, department, cgpa, aptitude, coding, communication };
+    const [studentId, name, department, cgpa, aptitude, coding, communication, gender,
+      guardianName, guardianOccupation, familyIncome, disability] = line.split(',').map((v) => v.trim());
+    return { studentId, name, department, cgpa, aptitude, coding, communication, gender,
+      guardianName, guardianOccupation, familyIncome, disability };
   });
   if (!rows.length) return msg('Type at least one row', 'danger');
   return run(() => bulkImport(rows));
@@ -250,7 +264,8 @@ async function downloadCompany(id) {
   return '';
 }
 
-const HEAD = ['ID', 'Name', 'Department', 'CGPA', 'Aptitude', 'Coding', 'Communication'];
+const HEAD = ['ID', 'Name', 'Department', 'CGPA', 'Aptitude', 'Coding', 'Communication', 'Gender',
+  'Guardian', 'Occupation', 'Family Income', 'Disability'];
 const addSheet = (wb, rows, name) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), name);
 
 $('btnImport').onclick = () => $('fileImport').click();
@@ -268,7 +283,9 @@ $('btnExport').onclick = () => {
   const wb = XLSX.utils.book_new();
   addSheet(wb, students.map((s) => ({
     ID: s.studentId, Name: s.name, Department: s.department, CGPA: s.cgpa,
-    Aptitude: s.aptitude, Coding: s.coding, Communication: s.communication,
+    Aptitude: s.aptitude, Coding: s.coding, Communication: s.communication, Gender: s.gender || '',
+    Guardian: s.guardianName || '', Occupation: s.guardianOccupation || '',
+    'Family Income': s.familyIncome ?? '', Disability: s.disability || '',
   })), 'Students');
   addSheet(wb, results.companies.flatMap((c) => c.selected.map((s) => ({
     Company: c.name, Rank: s.rank, ID: s.studentId, Name: s.name, Score: s.score,
@@ -278,7 +295,7 @@ $('btnExport').onclick = () => {
 
 $('btnTemplate').onclick = () => {
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HEAD, ['201', 'Sample Name', 'CSE', 8.2, 75, 80, 70]]), 'Students');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([HEAD, ['201', 'Sample Name', 'CSE', 8.2, 75, 80, 70, 'Female', 'Guardian Name', 'Teacher', 300000, '']]), 'Students');
   XLSX.writeFile(wb, 'student_template.xlsx');
 };
 

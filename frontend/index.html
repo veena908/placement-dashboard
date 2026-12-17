@@ -6,7 +6,7 @@
 <title>Campus Placement Shortlisting</title>
 <link rel="icon" href="data:,">
 <link href="assets/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <header class="app-head py-3 mb-0">
@@ -72,7 +72,7 @@
     <h2 class="section-title">Students</h2>
     <div class="panel mb-4">
         <h2 class="h6">Bulk import</h2>
-        <label class="form-label" for="bulkText">One per line: ID, Name, Dept, CGPA, Aptitude, Coding, Comm</label>
+        <label class="form-label" for="bulkText">One per line: ID, Name, Dept, CGPA, Aptitude, Coding, Comm, then optional: Gender, Guardian, Occupation, Family income (no commas), Disability</label>
         <textarea id="bulkText" class="form-control mb-2" rows="3" placeholder="107, Vikram, CSE, 11, 70, 70, 70"></textarea>
         <div class="d-flex flex-wrap gap-2">
           <button id="btnBulk" type="button" class="btn btn-primary btn-sm">Import rows</button>
@@ -96,11 +96,17 @@
       <div class="col-8 col-md-2"><label class="form-label" for="fName">Name</label><input id="fName" class="form-control" required></div>
       <div class="col-6 col-md-2"><label class="form-label" for="fDept">Department</label>
         <select id="fDept" class="form-select" required><option value="">Select</option><option>CSE</option><option>ECE</option><option>CSM</option><option>IT</option><option>EEE</option><option>MECH</option></select></div>
+      <div class="col-6 col-md-2"><label class="form-label" for="fGender">Gender</label>
+        <select id="fGender" class="form-select"><option value="">Not specified</option><option>Female</option><option>Male</option><option>Other</option></select></div>
       <div class="col-6 col-md-1"><label class="form-label" for="fCgpa">CGPA</label><input id="fCgpa" type="number" step="0.01" min="0" max="10" class="form-control" required></div>
       <div class="col-4 col-md-1"><label class="form-label" for="fApt">Apt.</label><input id="fApt" type="number" min="0" max="100" class="form-control" required></div>
       <div class="col-4 col-md-1"><label class="form-label" for="fCod">Coding</label><input id="fCod" type="number" min="0" max="100" class="form-control" required></div>
       <div class="col-4 col-md-1"><label class="form-label" for="fCom">Comm.</label><input id="fCom" type="number" min="0" max="100" class="form-control" required></div>
-      <div class="col-md-3 d-flex align-items-end gap-2">
+      <div class="col-6 col-md-3"><label class="form-label" for="fGuardian">Parent/guardian name</label><input id="fGuardian" class="form-control"></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="fOccupation">Parent/guardian occupation</label><input id="fOccupation" class="form-control"></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="fIncome">Family income (per year)</label><input id="fIncome" class="form-control" type="number" min="0" step="any"></div>
+      <div class="col-6 col-md-3"><label class="form-label" for="fDisability">Disability</label><input id="fDisability" class="form-control" placeholder="Leave blank if none"></div>
+      <div class="col-12 d-flex gap-2">
         <button id="studentSubmit" class="btn btn-primary" type="submit">Add student</button>
         <button id="studentCancel" class="btn btn-outline-secondary" type="button" hidden>Cancel</button>
         <button id="btnClear" class="btn btn-outline-danger" type="button">Clear all</button>
@@ -112,7 +118,7 @@
     </div>
     <div class="table-responsive scroll">
       <table class="table table-sm align-middle mb-0">
-        <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>CGPA</th><th>Apt.</th><th>Coding</th><th>Comm.</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Gender</th><th>CGPA</th><th>Apt.</th><th>Coding</th><th>Comm.</th><th></th></tr></thead>
         <tbody id="studentBody"></tbody>
       </table>
     </div>
@@ -134,6 +140,11 @@
           <div class="col-4"><label class="form-label" for="wApt">Apt. weight %</label><input id="wApt" type="number" min="0" max="100" class="form-control" value="30" required></div>
           <div class="col-4"><label class="form-label" for="wCod">Code weight %</label><input id="wCod" type="number" min="0" max="100" class="form-control" value="40" required></div>
           <div class="col-4"><label class="form-label" for="wCom">Comm. weight %</label><input id="wCom" type="number" min="0" max="100" class="form-control" value="30" required></div>
+          <div class="col-6"><label class="form-label" for="cMaxIncome">Max family income</label><input id="cMaxIncome" type="number" min="0" step="any" class="form-control" placeholder="No limit"></div>
+          <div class="col-6"><label class="form-label" for="cDisability">Disability</label>
+            <select id="cDisability" class="form-select"><option value="Any">Any</option><option value="Required">Only with disability</option></select></div>
+          <div class="col-12"><label class="form-label" for="cGender">Shortlist gender</label>
+            <select id="cGender" class="form-select"><option>Any</option><option>Female</option><option>Male</option><option>Other</option></select></div>
           <div class="col-12 d-flex gap-2">
             <button id="companySubmit" class="btn btn-dark" type="submit">Add company</button>
             <button id="companyCancel" class="btn btn-outline-secondary" type="button" hidden>Cancel</button>
@@ -156,7 +167,7 @@
 
 <script src="assets/bootstrap.bundle.min.js"></script>
 <script src="assets/xlsx.full.min.js"></script>
-<script src="api.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="api.js?v=8"></script>
+<script src="script.js?v=8"></script>
 </body>
 </html>

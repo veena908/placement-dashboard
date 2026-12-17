@@ -20,7 +20,33 @@ function number(value, label, min, max) {
 
 const marks = (value, field) => number(value, LABELS[field], 0, field === 'cgpa' ? 10 : 100);
 
+// Optional choice, case ignored ("f" and "m" also work). Blank gives the fallback.
+function gender(value, fallback) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (!v) return fallback;
+  const choices = { female: 'Female', f: 'Female', male: 'Male', m: 'Male', other: 'Other' };
+  if (fallback === 'Any') choices.any = 'Any';
+  if (!Object.hasOwn(choices, v)) throw invalid(`Gender must be ${fallback === 'Any' ? 'Any, ' : ''}Female, Male or Other`);
+  return choices[v];
+}
+
+// Optional details: a blank value clears the field
+const optionalText = (value) => String(value ?? '').trim();
+const income = (value) => (String(value ?? '').trim() === '' ? null : number(value, 'Family income', 0, 1e10));
+
+function disabilityRule(value) {
+  const v = String(value ?? '').trim().toLowerCase();
+  if (!v || v === 'any') return 'Any';
+  if (v === 'required') return 'Required';
+  throw invalid('Disability must be Any or Required');
+}
+
 const STUDENT_RULES = {
+  guardianName: optionalText,
+  guardianOccupation: optionalText,
+  familyIncome: income,
+  disability: optionalText,
+  gender: (v) => gender(v, ''),
   studentId: text, name: text,
   department: (v, f) => text(v, f).toUpperCase(),
   cgpa: marks, aptitude: marks, coding: marks, communication: marks,
@@ -40,6 +66,9 @@ function seats(value) {
 }
 
 const COMPANY_RULES = {
+  maxFamilyIncome: income,
+  disability: disabilityRule,
+  gender: (v) => gender(v, 'Any'),
   name: text, seats, cgpa: marks, aptitude: marks, coding: marks, communication: marks,
   weights,
   order: (v) => number(v, 'Order', 1, 1000),

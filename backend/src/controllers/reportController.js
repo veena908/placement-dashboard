@@ -1,16 +1,25 @@
 const { Student, Company } = require('../models');
 const { findCompany } = require('./companyController');
 const { missing } = require('../utils/AppError');
+const { NO_DISABILITY } = require('../utils/scoring');
 
 // Eligibility and average score of eligible students by department
 function departmentPipeline(company) {
   const fields = ['cgpa', 'aptitude', 'coding', 'communication'];
   const scored = ['aptitude', 'coding', 'communication'];
+  const checks = fields.map((f) => ({ $gte: [`$${f}`, company[f]] }));
+  if (company.gender && company.gender !== 'Any') checks.push({ $eq: ['$gender', company.gender] });
+  if (company.maxFamilyIncome != null) {
+    checks.push({ $isNumber: '$familyIncome' }, { $lte: ['$familyIncome', company.maxFamilyIncome] });
+  }
+  if (company.disability === 'Required') {
+    checks.push({ $not: [{ $regexMatch: { input: { $ifNull: ['$disability', ''] }, regex: NO_DISABILITY } }] });
+  }
   return [
     { $match: { isDeleted: false } },
     {
       $addFields: {
-        eligible: { $and: fields.map((f) => ({ $gte: [`$${f}`, company[f]] })) },
+        eligible: { $and: checks },
         score: { $divide: [{ $add: scored.map((f) => ({ $multiply: [`$${f}`, company.weights[f]] })) }, 100] },
       },
     },

@@ -100,6 +100,36 @@ async function run() {
   const after = await call('POST', '/shortlists/allocate');
   assert.deepEqual(after.data.companyB, ['101', '201']); // 201 (score 70) beats Meena (68.5)
   step('allocation adjusts after a selected student is deleted');
+
+  assert.equal((await call('PATCH', '/companies/companyB', { gender: 'female' })).data.gender, 'Female');
+  assert.deepEqual((await call('POST', '/shortlists/allocate')).data.companyB, ['106']);
+  const { data: womenOnly } = await call('GET', '/companies/companyB/eligible');
+  assert.deepEqual(womenOnly.notEligible.find((s) => s.studentId === '101').reasons, ['Only Female students']);
+  await bad('PATCH', '/companies/companyB', { gender: 'xyz' }, 400, 'VALIDATION_ERROR');
+  step('gender criterion limits the shortlist');
+
+  const details = { guardianName: 'Ravi', guardianOccupation: 'Farmer', familyIncome: '250000', disability: 'Low vision' };
+  const saved = (await call('PATCH', '/students/101', details)).data;
+  assert.deepEqual(Object.keys(details).map((k) => saved[k]), ['Ravi', 'Farmer', 250000, 'Low vision']);
+  assert.equal((await call('PATCH', '/students/101', { familyIncome: '' })).data.familyIncome, null);
+  await bad('PATCH', '/students/101', { familyIncome: -1 }, 400, 'VALIDATION_ERROR');
+  step('family and disability details are saved and cleared');
+
+  await call('PATCH', '/students/101', { familyIncome: 200000, disability: 'None' });
+  await call('PATCH', '/students/106', { familyIncome: 500000, disability: 'Low vision' });
+  const whyNot = async (id) => (await call('GET', '/companies/companyB/eligible')).data.notEligible
+    .find((s) => s.studentId === id)?.reasons;
+  await call('PATCH', '/companies/companyB', { gender: 'Any', maxFamilyIncome: 300000 });
+  assert.equal(await whyNot('101'), undefined);
+  assert.deepEqual(await whyNot('106'), ['Family income above 300000']);
+  assert.deepEqual(await whyNot('201'), ['Family income not given']);
+  await call('PATCH', '/companies/companyB', { maxFamilyIncome: '', disability: 'Required' });
+  assert.equal(await whyNot('106'), undefined);
+  assert.deepEqual(await whyNot('101'), ['Only students with a disability']);
+  assert.deepEqual((await call('POST', '/shortlists/allocate')).data.companyB, ['106']);
+  const byDept = (await call('GET', '/reports/departments?companyId=companyB')).data;
+  assert.deepEqual(byDept.filter((r) => r.eligible).map((r) => [r.department, r.eligible]), [['ECE', 1]]);
+  step('family income and disability criteria');
 }
 
 (async () => {

@@ -6,6 +6,9 @@ const companySchema = new mongoose.Schema(
     key: { type: String, required: true }, // "Company A" -> "companyA"
     order: { type: Number, required: true }, // lower number selects first
     seats: { type: Number, required: true, min: 1 },
+    gender: { type: String, enum: ['Any', 'Female', 'Male', 'Other'], default: 'Any' }, // who may apply
+    maxFamilyIncome: { type: Number, min: 0, default: null }, // per year, null = no limit
+    disability: { type: String, enum: ['Any', 'Required'], default: 'Any' }, // Required = only students with a disability
     cgpa: { type: Number, required: true, min: 0, max: 10 },
     aptitude: { type: Number, required: true, min: 0, max: 100 },
     coding: { type: Number, required: true, min: 0, max: 100 },

@@ -5,6 +5,12 @@ const studentSchema = new mongoose.Schema(
     studentId: { type: String, required: true, trim: true },
     name: { type: String, required: true, trim: true },
     department: { type: String, required: true, trim: true, uppercase: true },
+    gender: { type: String, enum: ['', 'Female', 'Male', 'Other'], default: '' }, // '' = not specified
+    // Optional family and personal details (not used for shortlisting)
+    guardianName: { type: String, trim: true, default: '' },
+    guardianOccupation: { type: String, trim: true, default: '' },
+    familyIncome: { type: Number, min: 0, default: null }, // per year
+    disability: { type: String, trim: true, default: '' },
     cgpa: { type: Number, required: true, min: 0, max: 10 },
     aptitude: { type: Number, required: true, min: 0, max: 100 },
     coding: { type: Number, required: true, min: 0, max: 100 },
